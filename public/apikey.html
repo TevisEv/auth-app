@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Token de aplicación</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <h1>Token de aplicación (API key)</h1>
+  <nav>
+    <a href="/">Inicio</a>
+    <a href="/registro">Registro</a>
+    <a href="/login">Login</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/apikey">Token de aplicación</a>
+  </nav>
+
+  <div class="card">
+    <button id="gen-apikey-btn">Generar API key demo</button>
+    <label style="margin-top:10px;">API key actual</label>
+    <input type="text" id="api-key-input" readonly />
+    <button id="call-apikey-endpoint-btn">Llamar endpoint con API key</button>
+    <div id="apikey-log" class="log"></div>
+  </div>
+
+<script>
+let apiKey = null;
+
+async function apiRequest(url, options = {}) {
+  const resp = await fetch(url, options);
+  const text = await resp.text();
+  try { return { ok: resp.ok, status: resp.status, data: JSON.parse(text) }; }
+  catch { return { ok: resp.ok, status: resp.status, data: text }; }
+}
+
+document.getElementById("gen-apikey-btn").addEventListener("click", async () => {
+  const log = document.getElementById("apikey-log");
+  const res = await apiRequest("/api/generate-apikey");
+
+  log.textContent = "Status " + res.status + "\n" + JSON.stringify(res.data, null, 2);
+
+  if (res.ok && res.data.apiKey) {
+    apiKey = res.data.apiKey;
+    document.getElementById("api-key-input").value = apiKey;
+  }
+});
+
+document.getElementById("call-apikey-endpoint-btn").addEventListener("click", async () => {
+  const log = document.getElementById("apikey-log");
+  if (!apiKey) {
+    log.textContent = "Primero genera una API key.";
+    return;
+  }
+
+  const res = await apiRequest("/api/apikey-data", {
+    headers: { "X-API-KEY": apiKey }
+  });
+
+  log.textContent = "Status " + res.status + "\n" + JSON.stringify(res.data, null, 2);
+});
+</script>
+</body>
+</html>

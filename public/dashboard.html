@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <h1>Dashboard (token de sesión)</h1>
+  <nav>
+    <a href="/">Inicio</a>
+    <a href="/registro">Registro</a>
+    <a href="/login">Login</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/apikey">Token de aplicación</a>
+  </nav>
+
+  <div class="card">
+    <p>Token de sesión actual:</p>
+    <div id="token-box" class="log token-box">(ninguno)</div>
+    <button id="load-profile-btn">Cargar perfil</button>
+    <div id="profile-log" class="log"></div>
+  </div>
+
+<script>
+async function apiRequest(url, options = {}) {
+  const resp = await fetch(url, options);
+  const text = await resp.text();
+  try { return { ok: resp.ok, status: resp.status, data: JSON.parse(text) }; }
+  catch { return { ok: resp.ok, status: resp.status, data: text }; }
+}
+
+const tokenBox = document.getElementById("token-box");
+const savedToken = localStorage.getItem("sessionToken");
+tokenBox.textContent = savedToken || "(ninguno)";
+
+document.getElementById("load-profile-btn").addEventListener("click", async () => {
+  const log = document.getElementById("profile-log");
+  const token = localStorage.getItem("sessionToken");
+
+  if (!token) {
+    log.textContent = "No hay token. Primero haz login.";
+    return;
+  }
+
+  const res = await apiRequest("/api/profile", {
+    headers: { "Authorization": "Bearer " + token }
+  });
+
+  log.textContent = "Status " + res.status + "\n" + JSON.stringify(res.data, null, 2);
+});
+</script>
+</body>
+</html>

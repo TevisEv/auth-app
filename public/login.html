@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <h1>Login</h1>
+  <nav>
+    <a href="/">Inicio</a>
+    <a href="/registro">Registro</a>
+    <a href="/login">Login</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/apikey">Token de aplicación</a>
+  </nav>
+
+  <div class="card">
+    <form id="login-form">
+      <label>Email</label>
+      <input type="email" id="login-email" required />
+      <label>Password</label>
+      <input type="password" id="login-password" required />
+      <button type="submit">Iniciar sesión</button>
+    </form>
+    <div id="login-log" class="log"></div>
+    <p style="font-size:0.9em;margin-top:10px;">
+      Si el login es correcto, el token de sesión se guarda en <code>localStorage</code> para usarlo en el dashboard.
+    </p>
+  </div>
+
+<script>
+async function apiRequest(url, options = {}) {
+  const resp = await fetch(url, options);
+  const text = await resp.text();
+  try { return { ok: resp.ok, status: resp.status, data: JSON.parse(text) }; }
+  catch { return { ok: resp.ok, status: resp.status, data: text }; }
+}
+
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = document.getElementById("login-email").value;
+  const password = document.getElementById("login-password").value;
+  const log = document.getElementById("login-log");
+
+  const res = await apiRequest("/api/login", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ email, password })
+  });
+
+  log.textContent = "Status " + res.status + "\n" + JSON.stringify(res.data, null, 2);
+
+  if (res.ok && res.data.token) {
+    localStorage.setItem("sessionToken", res.data.token);
+    log.textContent += "\n\nToken guardado en localStorage. Ve al Dashboard.";
+  }
+});
+</script>
+</body>
+</html>
